@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kingo - Connectez les amoureux des chiens</title>
+    <link rel="stylesheet" href="./deco.css" />
+    <style>
+      /* Reset et styles de base */
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      }
+
+      :root {
+        --primary: #ff6b35;
+        --secondary: #f8a682;
+        --light: #fff3e0;
+        --dark: #333333;
+        --accent: #5c946e;
+        --text: #333333;
+        --background: #f9f9f9;
+      }
+
+      body {
+        background-color: var(--background);
+        color: var(--text);
+        line-height: 1.6;
+      }
+
+      .container {
+        width: 100%;
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 20px;
+      }
+
+      /* Navbar Styles */
+      .navbar {
+        background-color: white;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        position: fixed;
+        width: 100%;
+        top: 0;
+        z-index: 1000;
+        padding: 15px 0;
+      }
+
+      .navbar .container {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .logo {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .logo img {
+        height: 40px;
+        width: auto;
+      }
+
+      .logo-text {
+        font-size: 24px;
+        font-weight: bold;
+        color: var(--primary);
+      }
+
+      /* Menu principal */
+      .menu-container {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+      }
+
+      .menu-button {
+        display: none;
+        background-color: var(--primary);
+        color: white;
+        border: none;
+        padding: 8px 15px;
+        border-radius: 4px;
+        cursor: pointer;
+        font-weight: 500;
+        transition: all 0.3s ease;
+      }
+
+      .menu-button:hover {
+        background-color: var(--secondary);
+      }
+
+      .menu-content {
+        display: flex;
+        gap: 20px;
+      }
+
+      .menu-content a {
+        color: var(--dark);
+        text-decoration: none;
+        font-weight: 500;
+        transition: all 0.3s ease;
+        padding: 8px 12px;
+        border-radius: 4px;
+      }
+
+      .menu-content a:hover {
+        color: var(--primary);
+        background-color: var(--light);
+      }
+
+      /* Boutons d'action */
+      .boutons {
+        display: flex;
+        gap: 10px;
+      }
+
+      .boutons button {
+        padding: 8px 16px;
+        border-radius: 4px;
+        border: none;
+        cursor: pointer;
+        font-weight: 500;
+        transition: all 0.3s ease;
+      }
+
+      .boutons .jsp {
+        background-color: var(--light);
+        color: var(--dark);
+      }
+
+      .boutons .pq {
+        background-color: var(--accent);
+        color: white;
+      }
+
+      .boutons button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      }
+
+      .boutons a {
+        text-decoration: none;
+        color: inherit;
+      }
+
+      /* Hero Section */
+      .hero {
+        padding-top: 100px;
+        padding-bottom: 80px;
+        background: linear-gradient(
+            rgba(255, 255, 255, 0.85),
+            rgba(255, 255, 255, 0.85)
+          ),
+          url("/api/placeholder/1200/600") center/cover no-repeat;
+      }
+
+      .hero-container {
+        display: flex;
+        align-items: center;
+        gap: 50px;
+      }
+
+      .hero-text {
+        flex: 1;
+        max-width: 600px;
+      }
+
+      .hero-text h1 {
+        font-size: 48px;
+        color: var(--primary);
+        margin-bottom: 20px;
+        line-height: 1.2;
+      }
+
+      .hero-text p {
+        font-size: 18px;
+        margin-bottom: 30px;
+      }
+
+      .hero-image {
+        flex: 1;
+        text-align: center;
+      }
+
+      .hero-image img {
+        max-width: 100%;
+        height: auto;
+        border-radius: 10px;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+      }
+
+      .cta-button {
+        display: inline-block;
+        background-color: var(--primary);
+        color: white;
+        padding: 12px 30px;
+        border-radius: 4px;
+        text-decoration: none;
+        font-weight: bold;
+        transition: all 0.3s ease;
+        margin-right: 15px;
+      }
+
+      .cta-button:hover {
+        background-color: var(--secondary);
+        transform: translateY(-3px);
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+      }
+
+      .secondary-button {
+        display: inline-block;
+        background-color: transparent;
+        color: var(--primary);
+        padding: 12px 30px;
+        border-radius: 4px;
+        text-decoration: none;
+        font-weight: bold;
+        transition: all 0.3s ease;
+        border: 2px solid var(--primary);
+      }
+
+      .secondary-button:hover {
+        background-color: var(--light);
+        transform: translateY(-3px);
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+      }
+
+      /* Objective Section */
+      .objective {
+        padding: 80px 0;
+        background-color: var(--light);
+      }
+
+      .objective-container {
+        text-align: center;
+        max-width: 800px;
+        margin: 0 auto;
+      }
+
+      .section-title {
+        font-size: 36px;
+        color: var(--primary);
+        margin-bottom: 20px;
+        position: relative;
+        display: inline-block;
+      }
+
+      .section-title:after {
+        content: "";
+        position: absolute;
+        width: 60px;
+        height: 4px;
+        background-color: var(--accent);
+        bottom: -15px;
+        left: 50%;
+        transform: translateX(-50%);
+      }
+
+      .objective-container p {
+        font-size: 18px;
+        margin-top: 30px;
+        line-height: 1.8;
+      }
+
+      /* Services Section */
+      .services {
+        padding: 80px 0;
+      }
+
+      .services-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 30px;
+        margin-top: 50px;
+      }
+
+      .service-card {
+        background-color: white;
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        transition: all 0.3s ease;
+      }
+
+      .service-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+      }
+
+      .service-content {
+        padding: 25px;
+      }
+
+      .service-content h3 {
+        font-size: 22px;
+        margin-bottom: 15px;
+        color: var(--primary);
+      }
+
+      .service-content p {
+        margin-bottom: 20px;
+      }
+
+      .learn-more {
+        color: var(--accent);
+        font-weight: bold;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        transition: all 0.3s ease;
+      }
+
+      .learn-more:hover {
+        color: var(--primary);
+      }
+
+      /* Call to Action */
+      .cta {
+        padding: 80px 0;
+        background-color: var(--primary);
+        color: white;
+        text-align: center;
+      }
+
+      .cta h2 {
+        font-size: 36px;
+        margin-bottom: 20px;
+      }
+
+      .cta p {
+        font-size: 18px;
+        margin-bottom: 30px;
+        max-width: 700px;
+        margin-left: auto;
+        margin-right: auto;
+      }
+
+      .cta-white-button {
+        display: inline-block;
+        background-color: white;
+        color: var(--primary);
+        padding: 12px 30px;
+        border-radius: 4px;
+        text-decoration: none;
+        font-weight: bold;
+        transition: all 0.3s ease;
+      }
+
+      .cta-white-button:hover {
+        background-color: var(--light);
+        transform: translateY(-3px);
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+      }
+
+      /* Footer */
+      footer {
+        background-color: var(--dark);
+        color: white;
+        padding: 60px 0 30px;
+      }
+
+      .footer-content {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 30px;
+        margin-bottom: 40px;
+      }
+
+      .footer-logo {
+        font-size: 24px;
+        font-weight: bold;
+        margin-bottom: 15px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: var(--primary);
+      }
+
+      .footer-logo img {
+        height: 30px;
+        width: auto;
+      }
+
+      .footer-links h4 {
+        margin-bottom: 20px;
+        font-size: 18px;
+        color: var(--secondary);
+      }
+
+      .footer-links ul {
+        list-style: none;
+      }
+
+      .footer-links ul li {
+        margin-bottom: 10px;
+      }
+
+      .footer-links a {
+        color: #ccc;
+        text-decoration: none;
+        transition: all 0.3s ease;
+      }
+
+      .footer-links a:hover {
+        color: white;
+      }
+
+      .social-icons {
+        display: flex;
+        gap: 15px;
+        margin-top: 20px;
+      }
+
+      .social-icon {
+        width: 40px;
+        height: 40px;
+        background-color: rgba(255, 255, 255, 0.1);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.3s ease;
+        color: white;
+        text-decoration: none;
+      }
+
+      .social-icon:hover {
+        background-color: var(--accent);
+        color: white;
+      }
+
+      .footer-bottom {
+        text-align: center;
+        padding-top: 30px;
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+      }
+
+      /* Responsive Design */
+      @media (max-width: 992px) {
+        .services-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+
+        .footer-content {
+          grid-template-columns: repeat(2, 1fr);
+        }
+
+        .hero-container {
+          flex-direction: column;
+        }
+
+        .hero-text,
+        .hero-image {
+          max-width: 100%;
+        }
+      }
+
+      @media (max-width: 768px) {
+        .menu-button {
+          display: block;
+        }
+
+        .menu-content {
+          display: none;
+          position: absolute;
+          top: 100%;
+          left: 0;
+          right: 0;
+          background-color: white;
+          flex-direction: column;
+          padding: 20px;
+          box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+          gap: 10px;
+          text-align: center;
+        }
+
+        .menu-content.show {
+          display: flex;
+        }
+
+        .services-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .hero-text h1 {
+          font-size: 36px;
+        }
+      }
+
+      @media (max-width: 576px) {
+        .footer-content {
+          grid-template-columns: 1fr;
+        }
+
+        .boutons {
+          display: none;
+        }
+
+        .navbar .container {
+          justify-content: space-between;
+        }
+
+        .boutons-mobile {
+          display: flex;
+          margin-top: 15px;
+          justify-content: center;
+        }
+      }
+
+      /* Animation */
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .fade-in {
+        animation: fadeIn 0.6s ease forwards;
+      }
+
+      .delay-1 {
+        animation-delay: 0.2s;
+      }
+
+      .delay-2 {
+        animation-delay: 0.4s;
+      }
+
+      .delay-3 {
+        animation-delay: 0.6s;
+      }
+      .img2:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      }
+      .img2 {
+        animation-delay: 1s;
+      }
+
+      @media (width <= 400px){
+      .secondary-button{
+        margin-top: 8px;
+      }
+       }
+       
+    </style>
+  </head>
+  <body>
+    <!-- Navbar -->
+    <div class="navbar">
+      <div class="container">
+        <div class="logo">
+          <img
+            src="./ChatGPT Image 11 mai 2025, 21_18_53.png"
+            alt="Kingo Logo"
+          />
+          <span class="logo-text">Kingo</span>
+        </div>
+
+        <div class="menu-container">
+          <button onclick="toggleMenu()" class="menu-button">Menu</button>
+
+          <div id="menuDeroulant" class="menu-content">
+            <a href="./index.html">Accueil</a>
+
+            <a href="./code.html">Accouplement</a>
+            <a href="./chienperdus.html">Chiens perdus</a>
+            <a href="./vététinaire.html">vétérinaire</a
+            >
+            <a href="./ia.html">KINGO IA</a>
+          </div>
+
+          <div class="boutons">
+            <button class="jsp">
+              <a
+                href="https://animalzone.tn/?srsltid=AfmBOorTEB6kL3ZD4qKmgba2STk7s-VoKGex4bAExe8KRDSBZ6fH1jOF"
+                target="_blank"
+                >Les essentiels</a
+              >
+            </button>
+            <button class="pq"><a href="#footer">Contact</a></button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="container hero-container">
+        <div class="hero-text fade-in">
+          <h1>La communauté des amoureux des chiens</h1>
+          <p>
+            Kingo connecte les propriétaires de chiens pour faciliter les
+            rencontres, retrouver des chiens perdus, organiser des sorties et
+            bien plus encore.
+          </p>
+          <a
+            href="https://discord.gg/mZ7VNf8ezJ"
+            target="_blank"
+            class="cta-button"
+            >Rejoindre Kingo</a
+          >
+          <a href="#objective" class="secondary-button">En savoir plus</a>
+        </div>
+        <div class="hero-image fade-in delay-1">
+          <img
+            class="img2"
+            src="./istockphoto-1041987488-612x612.jpg"
+            alt="Chiens heureux"
+          />
+        </div>
+      </div>
+    </section>
+
+    <!-- Objective Section -->
+    <section class="objective">
+      <div class="container objective-container fade-in">
+        <h2 class="section-title">Notre objectif</h2>
+        <p id="objective">
+          Kingo a comme objectif de faciliter la recherche d'autres chiens pour
+          un accouplement ou pour vendre et surtout pour programmer des sorties
+          entre propriétaires et leurs chiens. Nous créons une communauté
+          solidaire où les amoureux des chiens peuvent s'entraider, partager
+          leurs expériences et créer des liens durables.
+        </p>
+      </div>
+    </section>
+
+    <!-- Services Section -->
+    <section class="services">
+      <div class="container">
+        <h2 class="section-title" style="text-align: center">Nos services</h2>
+        <div class="services-grid">
+          <div class="service-card fade-in">
+            <div
+              class="service-image"
+              style="background-image: url('/api/placeholder/400/300')"
+            ></div>
+            <div class="service-content">
+              <h3>Retrouver des chiens perdus</h3>
+              <p>
+                Grâce à notre communauté active et notre système d'alerte,
+                augmentez vos chances de retrouver rapidement votre compagnon
+                perdu.
+              </p>
+              <a href="#" class="learn-more">En savoir plus →</a>
+            </div>
+          </div>
+
+          <div class="service-card fade-in delay-1">
+            <div
+              class="service-image"
+              style="background-image: url('/api/placeholder/400/300')"
+            ></div>
+            <div class="service-content">
+              <h3>Accouplement</h3>
+              <p>
+                Trouvez le partenaire idéal pour votre chien grâce à notre base
+                de données complète et nos filtres de recherche avancés.
+              </p>
+              <a href="#" class="learn-more">En savoir plus →</a>
+            </div>
+          </div>
+
+          <div class="service-card fade-in delay-2">
+            <div
+              class="service-image"
+              style="background-image: url('/api/placeholder/400/300')"
+            ></div>
+            <div class="service-content">
+              <h3>Sorties canines</h3>
+              <p>
+                Organisez et participez à des sorties entre propriétaires de
+                chiens dans votre région et créez des liens avec d'autres
+                passionnés.
+              </p>
+              <a href="#" class="learn-more">En savoir plus →</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA Section -->
+
+    <!-- Footer -->
+    <footer id="footer">
+      <div class="container">
+        <div class="footer-content">
+          <div class="footer-about">
+            <div class="footer-logo">
+              <img
+                src="./Capture d'écran 2025-05-11 212808.png"
+                alt="Kingo Logo"
+              />
+              Kingo
+            </div>
+            <p>
+              La plateforme qui connecte les propriétaires de chiens et crée une
+              communauté bienveillante pour nos amis à quatre pattes.
+            </p>
+            <div class="social-icons">
+              <a href="#" class="social-icon">f</a>
+              <a
+                href="https://www.instagram.com/kingo_company?igsh=MWFpZm9pdDY0Z2ppOQ=="
+                class="social-icon"
+                >in</a
+              >
+              <a href="#" class="social-icon">yt</a>
+              <a href="#" class="social-icon">x</a>
+            </div>
+          </div>
+
+          <div class="footer-links">
+            <h4>Liens rapides</h4>
+            <ul>
+              <li><a href="#">Accueil</a></li>
+              <li><a href="#">À propos</a></li>
+              <li><a href="#">Services</a></li>
+              <li><a href="#">Blog</a></li>
+              <li><a href="#">Contact</a></li>
+            </ul>
+          </div>
+
+          <div class="footer-links">
+            <h4>Services</h4>
+            <ul>
+              <li><a href="#">Chiens perdus</a></li>
+              <li><a href="#">Accouplement</a></li>
+              <li><a href="#">Sorties canines</a></li>
+              <li><a href="#">Vente</a></li>
+              <li><a href="#">Conseils</a></li>
+            </ul>
+          </div>
+
+          <div class="footer-links">
+            <h4>Contact</h4>
+            <ul>
+              <li>📍 14bis Rue jsp wlh, Tunis</li>
+              <li>📱 +216 29 978 005</li>
+              <li>✉️ contact@kingo.tn</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="footer-bottom">
+          <p>&copy; 2025 Kingo. Tous droits réservés.</p>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      // Menu mobile toggle
+      function toggleMenu() {
+        document.getElementById("menuDeroulant").classList.toggle("show");
+      }
+
+      // Close menu when clicking outside
+      window.onclick = function (event) {
+        if (!event.target.matches(".menu-button")) {
+          var menu = document.getElementById("menuDeroulant");
+          if (menu.classList.contains("show")) {
+            menu.classList.remove("show");
+          }
+        }
+      };
+
+      // Animation on scroll
+      document.addEventListener("DOMContentLoaded", function () {
+        const animateElements = document.querySelectorAll(".fade-in");
+
+        const observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.style.opacity = 1;
+                entry.target.style.transform = "translateY(0)";
+                observer.unobserve(entry.target);
+              }
+            });
+          },
+          { threshold: 0.1 }
+        );
+
+        animateElements.forEach((element) => {
+          element.style.opacity = 0;
+          element.style.transform = "translateY(20px)";
+          element.style.transition = "opacity 0.6s ease, transform 0.6s ease";
+          observer.observe(element);
+        });
+      });
+    </script>
+    <script>
+      // Fonction pour un scroll fluide personnalisé (optionnel - plus de contrôle)
+      function smoothScrollTo(targetId, duration = 1000) {
+        const target = document.getElementById(targetId);
+        if (!target) return;
+
+        const startPosition = window.pageYOffset;
+        const targetPosition = target.offsetTop;
+        const distance = targetPosition - startPosition;
+        let startTime = null;
+
+        function animation(currentTime) {
+          if (startTime === null) startTime = currentTime;
+          const timeElapsed = currentTime - startTime;
+          const run = ease(timeElapsed, startPosition, distance, duration);
+          window.scrollTo(0, run);
+
+          if (timeElapsed < duration) {
+            requestAnimationFrame(animation);
+          } else {
+            // Ajouter un effet visuel au footer
+            target.classList.add("highlight");
+            setTimeout(() => target.classList.remove("highlight"), 1000);
+          }
+        }
+
+        // Fonction d'easing pour une animation plus naturelle
+        function ease(t, b, c, d) {
+          t /= d / 2;
+          if (t < 1) return (c / 2) * t * t + b;
+          t--;
+          return (-c / 2) * (t * (t - 2) - 1) + b;
+        }
+
+        requestAnimationFrame(animation);
+      }
+
+      // Gestionnaire d'événements pour les liens vers le footer
+      document.addEventListener("DOMContentLoaded", function () {
+        // Pour tous les liens qui pointent vers #footer
+        const footerLinks = document.querySelectorAll('a[href="#footer"]');
+
+        footerLinks.forEach((link) => {
+          link.addEventListener("click", function (e) {
+            e.preventDefault();
+
+            // Utiliser la méthode native (plus simple)
+            document.getElementById("footer").scrollIntoView({
+              behavior: "smooth",
+              block: "start",
+            });
+
+            // OU utiliser la fonction personnalisée (décommentez si vous préférez)
+            // smoothScrollTo('footer', 1200);
+          });
+        });
+      });
+    </script>
+  </body>
+</html>

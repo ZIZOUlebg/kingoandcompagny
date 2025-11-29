@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VetoFinder - Annuaire des Vétérinaires</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .search-section {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 40px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .search-controls {
+            display: grid;
+            grid-template-columns: 1fr 1fr auto;
+            gap: 20px;
+            margin-bottom: 20px;
+            align-items: end;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        input, select {
+            padding: 12px;
+            border: 2px solid #e1e5e9;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.2);
+        }
+
+        .search-btn {
+            padding: 12px 25px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .search-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 20px;
+            font-size: 14px;
+            color: #666;
+        }
+
+        .veterinarians-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+            margin-top: 30px;
+        }
+
+        .vet-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .vet-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+            border-color: #667eea;
+        }
+
+        .vet-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .vet-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 24px;
+            margin-right: 15px;
+        }
+
+        .vet-info h3 {
+            color: #333;
+            margin-bottom: 5px;
+            font-size: 1.3rem;
+        }
+
+        .specialty {
+            color: #667eea;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .vet-details {
+            margin: 15px 0;
+        }
+
+        .detail-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+            color: #555;
+        }
+
+        .detail-item::before {
+            content: "📍";
+            margin-right: 8px;
+            font-size: 14px;
+        }
+
+        .detail-item.phone::before {
+            content: "📞";
+        }
+
+        .detail-item.hours::before {
+            content: "🕐";
+        }
+
+        .rating {
+            display: flex;
+            align-items: center;
+            margin: 15px 0;
+        }
+
+        .stars {
+            color: #ffd700;
+            margin-right: 8px;
+        }
+
+        .contact-btn {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(45deg, #28a745, #20c997);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .contact-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(40, 167, 69, 0.3);
+        }
+
+        .no-results {
+            text-align: center;
+            color: #666;
+            font-size: 1.1rem;
+            margin-top: 40px;
+            padding: 40px;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 15px;
+        }
+
+        @media (max-width: 768px) {
+            .search-controls {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .veterinarians-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        .accvet{
+  height: 30px;
+  width: 70px;
+  background-color: #ff6b35;
+  color: white;
+  border: none;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+  text-decoration: none;
+  border-radius: 5px;
+        }
+    </style>
+
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🐾 VetoFinder</h1>
+            <p>Trouvez le vétérinaire parfait pour votre animal de compagnie</p>
+            <button><a href="./index.html" class="accvet">Acceuil</a></button>
+        </div>
+
+        <div class="search-section">
+            <div class="search-controls">
+                <div class="form-group">
+                    <label for="city-select">Ville</label>
+                    <select id="city-select">
+                        <option value="">Toutes les villes</option>
+                        <option value="manouba">Manouba</option>
+                        <option value="tunis">Tunis</option>
+                        <option value="ennasr">Ennasr</option>
+                        <option value="sousse">Sousse</option>
+                        <option value="sfax">Sfax</option>
+                        <option value="nabeul">Nabeul</option>
+                        <option value="marsa">La Marsa</option>
+                        <option value="ariana">Ariana</option>
+                        <option value="bizerte">Bizerte</option>
+                        <option value="monastir">Monastir</option>
+                        <option value="gabes">Gabès</option>
+                        <option value="manar">Manar</option>
+                        <option value="hammamlif">Hammam-lif</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="specialty-select">Spécialité</label>
+                    <select id="specialty-select">
+                        <option value="">Toutes spécialités</option>
+                        <option value="general">Médecine générale</option>
+                        <option value="chirurgie">Chirurgie</option>
+                        <option value="urgence">Urgences 24h</option>
+                        <option value="nac">NAC (Nouveaux Animaux de Compagnie)</option>
+                    </select>
+                </div>
+                
+                <button class="search-btn" onclick="filterVets()">Rechercher</button>
+            </div>
+            
+            <div class="stats">
+                <span>🏥 <strong id="total-count">18</strong> vétérinaires</span>
+                <span>🏙️ <strong>11</strong> villes</span>
+                <span>⭐ Note moyenne: <strong>4.6/5</strong></span>
+            </div>
+        </div>
+
+        <div id="veterinarians-container">
+            <div class="veterinarians-grid" id="vets-grid">
+                <!-- Les vétérinaires seront générés par JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const veterinarians = [
+            {
+                name: "Dr. Amina Ben Salah",
+                specialty: "Médecine générale",
+                city: "tunis",
+                address: "15 Avenue Habib Bourguiba, 1000 Tunis",
+                phone: "71 123 456",
+                hours: "Lun-Ven: 8h-19h, Sam: 9h-17h",
+                rating: 4.8,
+                reviews: 156
+            },
+            {
+                name: "clinique Vétérinaire SOUKRAVET",
+                specialty: "Médecine générale",
+                city: "sfax",
+                address: " Ceinture Bourguiba, Rte Soukra, Sfax",
+                phone: "29 138 838",
+                hours: "Lun-Ven: 9h-18h 15:00-18:00, Sam: 9h-14h",
+                rating: 4.9,
+                reviews: 22
+            },
+            {
+                name: "Clinique Vétérinaire Les Orchidées: Dr Chahrazed Acheche Kenani",
+                specialty: "Médecine générale",
+                city: "sousse",
+                address: " RHPX+7RM, Lotissement 236 rue mongi grira sahloul 3 Sousse, Sousse 4054",
+                phone: "55 026 000",
+                hours: "lun-Ven: 9:00-00:00 Sam-Ven: 9:00-17:00",
+                rating: 4.7,
+                reviews: 128
+            },
+            {
+                name: "vets",
+                specialty: "Urgences 24h",
+                city: "manar",
+                address: "30 Rue de Cordoue, Manar 1 2092",
+                phone: "98 177 947",
+                hours: "24h/24, 7j/7",
+                rating: 4.6,
+                reviews: 251
+            },
+            {
+                name: "Clinique vétérinaire les pins la marsa",
+                specialty: "Médecine générale",
+                city: "marsa",
+                address: "8 Avenue de Carthage, 2070 La Marsa",
+                phone: "71 777 888",
+                hours: "Lun-Jeu: 9h-17h, Ven: 9h-15h",
+                rating: 4.9,
+                reviews: 145
+            },
+            {
+                name: "Vétérinaire BAHRI-Vet La MARSA",
+                specialty: "Dermatologie",
+                city: "marsa",
+                address: "29 Avenue Taieb Mhiri, 2070 La Marsa",
+                phone: "71 666 777",
+                hours: "Mar-Sam: 9h-17h30",
+                rating: 4.6,
+                reviews: 134
+            },
+             {
+                name: "Clinique Vétérinaire Montplaisir",
+                specialty: "Médecine générale",
+                city: "tunis",
+                address: "3 Rue du Hijaz, Tunis 1002",
+                phone: "54 695 276",
+                hours: "Ouvert 24h/24",
+                rating: 4.6,
+                reviews: 94
+            },
+             {
+                name: "CLINIQUE VÉTÉRINAIRE POILS & PLUMES",
+                specialty: "Médecine générale",
+                city: "ariana",
+                address: "3 Rue Sod Maareb, Ariana 2037",
+                phone: "98 505 950",
+                hours: "Ouvert 24h/24",
+                rating: 5.0,
+                reviews: 68
+            },
+             {
+                name: "Animalus Clinique Vétérinaire ENNASR",
+                specialty: "Médecine générale",
+                city: "ariana",
+                address: "15 Rue sod maarab, Ariana 2037",
+                phone: " 92 520 802",
+                hours: "Ouvert 24h/24",
+                rating: 4.9,
+                reviews: 65
+            },
+             {
+                name: "Clinique vétérinaire 4 Pets",
+                specialty: "Médecine générale",
+                city: "ariana",
+                address: "15 Rue sod maarab, Ariana 2037",
+                phone: " 23 046 767",
+                hours: "Ouvert 24h/24",
+                rating: 5.0,
+                reviews: 31
+            },
+
+
+        ];
+        function getInitials(name) {
+            return name.split(' ').map(n => n.charAt(0)).join('');
+        }
+
+        function getStars(rating) {
+            const fullStars = Math.floor(rating);
+            const halfStar = rating % 1 >= 0.5 ? 1 : 0;
+            const emptyStars = 5 - fullStars - halfStar;
+            
+            return '⭐'.repeat(fullStars) + 
+                   (halfStar ? '⭐' : '') + 
+                   '☆'.repeat(emptyStars);
+        }
+
+        function createVetCard(vet) {
+            const cityNames = {
+                'manouba': 'Manouba',
+                'tunis': 'Tunis',
+                'ennasr': 'Ennasr',
+                'sousse': 'Sousse',
+                'sfax': 'Sfax',
+                'nabeul': 'Nabeul',
+                'marsa': 'La Marsa',
+                'ariana': 'Ariana',
+                'bizerte': 'Bizerte',
+                'monastir': 'Monastir',
+                'gabes': 'Gabès',
+                'manar': 'Manar',
+                'hammamlif': 'Hammam-lif',
+            };
+
+            return `
+                <div class="vet-card">
+                    <div class="vet-header">
+                        <div class="vet-avatar">${getInitials(vet.name)}</div>
+                        <div class="vet-info">
+                            <h3>${vet.name}</h3>
+                            <div class="specialty">${vet.specialty}</div>
+                        </div>
+                    </div>
+                    
+                    <div class="vet-details">
+                        <div class="detail-item">${vet.address}</div>
+                        <div class="detail-item phone">${vet.phone}</div>
+                        <div class="detail-item hours">${vet.hours}</div>
+                    </div>
+                    
+                    <div class="rating">
+                        <span class="stars">${getStars(vet.rating)}</span>
+                        <span>${vet.rating}/5 (${vet.reviews} avis)</span>
+                    </div>
+                    
+                    <button class="contact-btn" onclick="contactVet('${vet.name}')">
+                        Contacter le vétérinaire
+                    </button>
+                </div>
+            `;
+        }
+
+        function displayVets(vetsToShow) {
+            const grid = document.getElementById('vets-grid');
+            const container = document.getElementById('veterinarians-container');
+            
+            if (vetsToShow.length === 0) {
+                container.innerHTML = '<div class="no-results">Aucun vétérinaire trouvé pour ces critères. 🐾</div>';
+            } else {
+                container.innerHTML = '<div class="veterinarians-grid" id="vets-grid"></div>';
+                const newGrid = document.getElementById('vets-grid');
+                newGrid.innerHTML = vetsToShow.map(vet => createVetCard(vet)).join('');
+            }
+            
+            document.getElementById('total-count').textContent = vetsToShow.length;
+        }
+
+        function filterVets() {
+            const selectedCity = document.getElementById('city-select').value.toLowerCase();
+            const selectedSpecialty = document.getElementById('specialty-select').value.toLowerCase();
+            
+            let filteredVets = veterinarians;
+            
+            if (selectedCity) {
+                filteredVets = filteredVets.filter(vet => vet.city === selectedCity);
+            }
+            
+            if (selectedSpecialty) {
+                filteredVets = filteredVets.filter(vet => 
+                    vet.specialty.toLowerCase().includes(selectedSpecialty) ||
+                    (selectedSpecialty === 'general' && vet.specialty.includes('générale')) ||
+                    (selectedSpecialty === 'nac' && vet.specialty.includes('NAC')) ||
+                    (selectedSpecialty === 'urgence' && vet.specialty.includes('Urgences'))
+                );
+            }
+            
+            displayVets(filteredVets);
+        }
+
+        function contactVet(vetName) {
+            alert(`Redirection vers la page de contact du ${vetName}`);
+        }
+
+        // Initialisation de la page
+        displayVets(veterinarians);
+    </script>
+</body>
+</html>

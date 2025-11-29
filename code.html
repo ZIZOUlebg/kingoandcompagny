@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="./code.css" />
+    <title>Système de Publication d'Annonces</title>
+  </head>
+  <body>
+    <header>
+      <div class="container">
+        <h1>Accouplement pour votre chien</h1>
+        <p>Publiez et consultez des annonces facilement</p>
+      </div>
+      <button class="acceuil"><a href="./index.html">Accueil</a></button>
+    </header>
+
+    <div class="container">
+      <div class="form-container">
+        <h2>Publier une nouvelle annonce</h2>
+        <form id="annonce-form">
+          <div class="form-group">
+            <label for="title">Titre</label>
+            <input type="text" id="title" required />
+          </div>
+          <div class="form-group">
+            <label for="description">description de votre chien</label>
+            <textarea id="description" required></textarea>
+          </div>
+          <div class="form-group">
+            <label for="gender">sexe de votre chien</label>
+            <select id="gender">
+              <option value="Homme">male</option>
+              <option value="Femme">Femelle</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="author">la race</label>
+            <input type="text" id="author" required />
+          </div>
+          <div class="form-group">
+            <label for="image">Image URL (optionnelle)</label>
+            <input
+              type="text"
+              id="image"
+              placeholder="https://example.com/image.jpg"
+            />
+          </div>
+          <div class="form-group">
+            <label for="author">Votre nom</label>
+            <input type="text" id="author" required />
+          </div>
+          <button type="submit" class="publier">Publier l'annonce</button>
+        </form>
+      </div>
+      <div class="annonce-header">
+        <h3 class="annonce-title"></h3>
+        <button class="delete-btn" data-annonce-id="${annonce.id}">
+          Supprimer
+        </button>
+      </div>
+
+      <div class="form-container">
+        <div class="switch-container">
+          <label class="switch">
+            <input type="checkbox" id="toggle-sort" />
+            <span class="slider"></span>
+          </label>
+          <span>Trier par date (plus récent d'abord)</span>
+        </div>
+      </div>
+
+      <div class="annonces-container" id="annonces-list">
+        <!-- Les annonces seront ajoutées ici dynamiquement -->
+      </div>
+    </div>
+
+    <script>
+      document.addEventListener("DOMContentLoaded", function () {
+        // Récupérer les annonces du localStorage ou initialiser un tableau vide
+        let annonces = JSON.parse(localStorage.getItem("annonces")) || [];
+
+        // Référence aux éléments du DOM
+        const annonceForm = document.getElementById("annonce-form");
+        const annoncesList = document.getElementById("annonces-list");
+        const toggleSort = document.getElementById("toggle-sort");
+
+        // Afficher les annonces existantes
+        displayAnnonces();
+
+        // Ajouter un gestionnaire d'événements au formulaire
+        annonceForm.addEventListener("submit", function (event) {
+          event.preventDefault();
+
+          // Récupérer les valeurs du formulaire
+          const title = document.getElementById("title").value;
+          const description = document.getElementById("description").value;
+          const imageUrl = document.getElementById("image").value;
+          const author = document.getElementById("author").value;
+
+          // Créer une nouvelle annonce
+          const newAnnonce = {
+            id: Date.now(), // Utiliser le timestamp comme identifiant unique
+            title,
+            description,
+            imageUrl,
+            author,
+            date: new Date().toISOString(),
+            comments: [],
+          };
+
+          // Ajouter l'annonce au tableau
+          annonces.unshift(newAnnonce);
+
+          // Sauvegarder dans le localStorage
+          localStorage.setItem("annonces", JSON.stringify(annonces));
+
+          // Réinitialiser le formulaire
+          annonceForm.reset();
+
+          // Afficher les annonces mises à jour
+          displayAnnonces();
+        });
+
+        // Gérer le tri des annonces
+        toggleSort.addEventListener("change", function () {
+          displayAnnonces();
+        });
+
+        // Fonction pour afficher les annonces
+        function displayAnnonces() {
+          // Vider la liste actuelle
+          annoncesList.innerHTML = "";
+
+          // Créer une copie du tableau d'annonces pour le tri
+          let sortedAnnonces = [...annonces];
+
+          // Trier les annonces si nécessaire
+          if (toggleSort.checked) {
+            sortedAnnonces.sort((a, b) => new Date(b.date) - new Date(a.date));
+          } else {
+            sortedAnnonces.sort((a, b) => new Date(a.date) - new Date(b.date));
+          }
+
+          // Afficher chaque annonce
+          sortedAnnonces.forEach((annonce) => {
+            const annonceElement = document.createElement("div");
+            annonceElement.className = "annonce";
+            annonceElement.id = `annonce-${annonce.id}`;
+
+            // Construire le HTML pour l'annonce
+            let imageHtml = "";
+            if (annonce.imageUrl && annonce.imageUrl.trim() !== "") {
+              imageHtml = `<img src="${annonce.imageUrl}" alt="${annonce.title}" class="annonce-image">`;
+            } else {
+              imageHtml = `<div class="no-image">Pas d'image</div>`;
+            }
+
+            // Formater la date
+            const date = new Date(annonce.date);
+            const formattedDate = date.toLocaleDateString("fr-FR", {
+              day: "numeric",
+              month: "long",
+              year: "numeric",
+              hour: "2-digit",
+              minute: "2-digit",
+            });
+
+            // Construire les commentaires
+            let commentsHtml = "";
+            annonce.comments.forEach((comment) => {
+              commentsHtml += `
+                            <div class="comment">
+                                <div class="comment-author">${comment.author}</div>
+                                <div class="comment-text">${comment.text}</div>
+                            </div>
+                        `;
+            });
+
+            annonceElement.innerHTML = `
+                        ${imageHtml}
+                        <div class="annonce-content">
+                            <h3 class="annonce-title">${annonce.title}</h3>
+                            <p class="annonce-date">Publié le ${formattedDate} par ${annonce.author}</p>
+                            <p class="annonce-description">${annonce.description}</p>
+                            
+                            <div class="comments-section">
+                                <h4 class="comments-title">Commentaires (${annonce.comments.length})</h4>
+                                ${commentsHtml}
+                                
+                                <div class="comment-form">
+                                    <div class="form-group">
+                                        <input type="text" class="comment-author-input" placeholder="Votre nom" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <textarea class="comment-text-input" placeholder="Votre commentaire" required></textarea>
+                                    </div>
+                                    <button class="add-comment-btn" data-annonce-id="${annonce.id}">Ajouter un commentaire</button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+
+            annoncesList.appendChild(annonceElement);
+          });
+
+          // Ajouter des écouteurs d'événements pour les boutons de commentaires
+          document.querySelectorAll(".add-comment-btn").forEach((button) => {
+            button.addEventListener("click", function () {
+              const annonceId = parseInt(this.getAttribute("data-annonce-id"));
+              const annonceElement = document.getElementById(
+                `annonce-${annonceId}`
+              );
+              const authorInput = annonceElement.querySelector(
+                ".comment-author-input"
+              );
+              const textInput = annonceElement.querySelector(
+                ".comment-text-input"
+              );
+
+              const author = authorInput.value.trim();
+              const text = textInput.value.trim();
+
+              if (author && text) {
+                // Trouver l'annonce correspondante
+                const annonceIndex = annonces.findIndex(
+                  (a) => a.id === annonceId
+                );
+
+                if (annonceIndex !== -1) {
+                  // Ajouter le commentaire
+                  annonces[annonceIndex].comments.push({
+                    author,
+                    text,
+                    date: new Date().toISOString(),
+                  });
+
+                  // Mettre à jour le localStorage
+                  localStorage.setItem("annonces", JSON.stringify(annonces));
+
+                  // Rafraîchir l'affichage
+                  displayAnnonces();
+                }
+              } else {
+                alert("Veuillez remplir tous les champs du commentaire.");
+              }
+            });
+          });
+        }
+      });
+    </script>
+    <script>
+      // Ajouter des écouteurs d'événements pour les boutons de suppression
+      document.querySelectorAll(".delete-btn").forEach((button) => {
+        button.addEventListener("click", function () {
+          const annonceId = parseInt(this.getAttribute("data-annonce-id"));
+
+          if (confirm("Êtes-vous sûr de vouloir supprimer cette annonce ?")) {
+            annonces = annonces.filter((a) => a.id !== annonceId);
+            localStorage.setItem("annonces", JSON.stringify(annonces));
+            displayAnnonces();
+          }
+        });
+      });
+    </script>
+
+    <script>
+      document.addEventListener("DOMContentLoaded", function () {
+        // Récupérer les annonces et les utilisateurs du localStorage ou initialiser des tableaux vides
+        let annonces = JSON.parse(localStorage.getItem("annonces")) || [];
+        let users = JSON.parse(localStorage.getItem("users")) || [];
+        let currentUser =
+          JSON.parse(localStorage.getItem("currentUser")) || null;
+
+        // Référence aux éléments du DOM
+        const annonceForm = document.getElementById("annonce-form");
+        const annonceFormContainer = document.getElementById(
+          "annonce-form-container"
+        );
+        const authMessage = document.getElementById("auth-message");
+        const annoncesList = document.getElementById("annonces-list");
+        const toggleSort = document.getElementById("toggle-sort");
+        const loginBtn = document.getElementById("login-btn");
+        const registerBtn = document.getElementById("register-btn");
+        const logoutBtn = document.getElementById("logout-btn");
+        const authModal = document.getElementById("auth-modal");
+        const closeModal = document.getElementById("close-modal");
+        const tabs = document.querySelectorAll(".tab");
+        const tabContents = document.querySelectorAll(".tab-content");
+        const loginForm = document.getElementById("login-form");
+        const registerForm = document.getElementById("register-form");
+        const loginError = document.getElementById("login-error");
+        const registerError = document.getElementById("register-error");
+        const authButtons = document.getElementById("auth-buttons");
+        const userInfo = document.getElementById("user-info");
+        const usernameDisplay = document.getElementById("username-display");
+
+        // Vérifier si l'utilisateur est connecté
+        checkAuthState();
+
+        // Afficher les annonces existantes
+        displayAnnonces();
+
+        // Ajouter un gestionnaire d'événements au formulaire d'annonce
+        annonceForm.addEventListener("submit", function (event) {
+          event.preventDefault();
+
+          if (!currentUser) {
+            showAuthModal();
+            return;
+          }
+
+          // Récupérer les valeurs du formulaire
+          const title = document.getElementById("title").value;
+          const description = document.getElementById("description").value;
+          const imageUrl = document.getElementById("image").value;
+
+          // Créer une nouvelle annonce
+          const newAnnonce = {
+            id: Date.now(), // Utiliser le timestamp comme identifiant unique
+            title,
+            description,
+            imageUrl,
+            userId: currentUser.id,
+            author: currentUser.username,
+            date: new Date().toISOString(),
+            comments: [],
+          };
+
+          // Ajouter l'annonce au tableau
+          annonces.unshift(newAnnonce);
+
+          // Sauvegarder dans le localStorage
+          localStorage.setItem("annonces", JSON.stringify(annonces));
+
+          // Réinitialiser le formulaire
+          annonceForm.reset();
+
+          // Afficher les annonces mises à jour
+          displayAnnonces();
+        });
+
+        // Gérer le tri des annonces
+        toggleSort.addEventListener("click", displayAnnonces);
+
+        // Ouvrir la modal d'authentification
+        loginBtn.addEventListener("click", function () {
+          setActiveTab("login");
+          showAuthModal();
+        });
+
+        registerBtn.addEventListener("click", function () {
+          setActiveTab("register");
+          showAuthModal();
+        });
+
+        // Fermer la modal d'authentification
+        closeModal.addEventListener("click", hideAuthModal);
+
+        window.addEventListener("click", function (event) {
+          if (event.target === authModal) {
+            hideAuthModal();
+          }
+        });
+
+        // Gérer les onglets de la modal
+        tabs.forEach((tab) => {
+          tab.addEventListener("click", function () {
+            const tabName = this.getAttribute("data-tab");
+            setActiveTab(tabName);
+          });
+        });
+
+        // Gestion de la déconnexion
+        logoutBtn.addEventListener("click", function () {
+          currentUser = null;
+          localStorage.removeItem("currentUser");
+          checkAuthState();
+          displayAnnonces();
+        });
+
+        // Traitement du formulaire de connexion
+        loginForm.addEventListener("submit", function (event) {
+          event.preventDefault();
+
+          const email = document.getElementById("login-email").value;
+          const password = document.getElementById("login-password").value;
+
+          // Recherche de l'utilisateur par email
+          const user = users.find((u) => u.email === email);
+
+          if (!user || user.password !== password) {
+            loginError.textContent = "Email ou mot de passe incorrect.";
+            return;
+          }
+
+          // Connexion réussie
+          currentUser = {
+            id: user.id,
+            username: user.username,
+            email: user.email,
+          };
+          localStorage.setItem("currentUser", JSON.stringify(currentUser));
+
+          // Réinitialiser le formulaire et fermer la modal
+          loginForm.reset();
+          loginError.textContent = "";
+          hideAuthModal();
+
+          // Mettre à jour l'état de l'authentification
+          checkAuthState();
+        });
+
+        // Traitement du formulaire d'inscription
+        registerForm.addEventListener("submit", function (event) {
+          event.preventDefault();
+
+          const username = document.getElementById("register-username").value;
+          const email = document.getElementById("register-email").value;
+          const password = document.getElementById("register-password").value;
+          const confirmPassword = document.getElementById(
+            "register-confirm-password"
+          ).value;
+
+          // Vérification des mots de passe
+          if (password !== confirmPassword) {
+            registerError.textContent =
+              "Les mots de passe ne correspondent pas.";
+            return;
+          }
+
+          // Vérification si l'email existe déjà
+          if (users.some((u) => u.email === email)) {
+            registerError.textContent = "Cet email est déjà utilisé.";
+            return;
+          }
+
+          // Création du nouvel utilisateur
+          const newUser = {
+            id: Date.now(),
+            username,
+            email,
+            password,
+          };
+
+          // Ajouter l'utilisateur au tableau
+          users.push(newUser);
+
+          // Sauvegarder dans le localStorage
+          localStorage.setItem("users", JSON.stringify(users));
+
+          // Connecter automatiquement l'utilisateur
+          currentUser = {
+            id: newUser.id,
+            username: newUser.username,
+            email: newUser.email,
+          };
+          localStorage.setItem("currentUser", JSON.stringify(currentUser));
+
+          // Réinitialiser le formulaire et fermer la modal
+          registerForm.reset();
+          registerError.textContent = "";
+          hideAuthModal();
+
+          // Mettre à jour l'état de l'authentification
+          checkAuthState();
+        });
+
+        // Fonction pour afficher les annonces
+        function displayAnnonces() {
+          // Vider la liste actuelle
+          annoncesList.innerHTML = "";
+
+          // Créer une copie du tableau d'annonces pour le tri
+          let sortedAnnonces = [...annonces];
+
+          // Trier les annonces si nécessaire
+          if (toggleSort.checked) {
+            sortedAnnonces.sort((a, b) => new Date(b.date) - new Date(a.date));
+          } else {
+            sortedAnnonces.sort((a, b) => new Date(a.date) - new Date(b.date));
+          }
+
+          // Afficher chaque annonce
+          sortedAnnonces.forEach((annonce) => {
+            const annonceElement = document.createElement("div");
+            annonceElement.className = "annonce";
+            annonceElement.id = `annonce-${annonce.id}`;
+
+            // Construire le HTML pour l'annonce
+            let imageHtml = "";
+            if (annonce.imageUrl && annonce.imageUrl.trim() !== "") {
+              imageHtml = `<img src="${annonce.imageUrl}" alt="${annonce.title}" class="annonce-image">`;
+            } else {
+              imageHtml = `<div class="no-image">Pas d'image</div>`;
+            }
+
+            // Formater la date
+            const date = new Date(annonce.date);
+            const formattedDate = date.toLocaleDateString("fr-FR", {
+              day: "numeric",
+              month: "long",
+              year: "numeric",
+              hour: "2-digit",
+              minute: "2-digit",
+            });
+
+            // Construire les commentaires
+            let commentsHtml = "";
+            annonce.comments.forEach((comment) => {
+              commentsHtml += `
+                            <div class="comment">
+                                <div class="comment-author">${comment.author}</div>
+                                <div class="comment-text">${comment.text}</div>
+                            </div>
+                        `;
+            });
+
+            // Déterminer si l'utilisateur actuel est le propriétaire de l'annonce
+            const isOwner = currentUser && annonce.userId === currentUser.id;
+            const deleteButton = isOwner
+              ? `<button class="delete-btn" data-annonce-id="${annonce.id}">Supprimer</button>`
+              : "";
+
+            annonceElement.innerHTML = `
+                        ${imageHtml}
+                        <div class="annonce-content">
+                            <div class="annonce-header">
+                                <h3 class="annonce-title">${annonce.title}</h3>
+                                ${deleteButton}
+                            </div>
+                            <p class="annonce-date">Publié le ${formattedDate} par ${
+              annonce.author
+            }</p>
+                            <p class="annonce-description">${
+                              annonce.description
+                            }</p>
+                            
+                            <div class="comments-section">
+                                <h4 class="comments-title">Commentaires (${
+                                  annonce.comments.length
+                                })</h4>
+                                ${commentsHtml}
+                                
+                                <div class="comment-form">
+                                    <div class="form-group">
+                                        <input type="text" class="comment-author-input" placeholder="Votre nom" ${
+                                          currentUser
+                                            ? 'value="' +
+                                              currentUser.username +
+                                              '" readonly'
+                                            : "required"
+                                        }>
+                                    </div>
+                                    <div class="form-group">
+                                        <textarea class="comment-text-input" placeholder="Votre commentaire" required></textarea>
+                                    </div>
+                                    <button class="add-comment-btn" data-annonce-id="${
+                                      annonce.id
+                                    }">Ajouter un commentaire</button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+
+            annoncesList.appendChild(annonceElement);
+          });
+
+          // Ajouter des écouteurs d'événements pour les boutons de commentaires
+          document.querySelectorAll(".add-comment-btn").forEach((button) => {
+            button.addEventListener("click", function () {
+              const annonceId = parseInt(this.getAttribute("data-annonce-id"));
+              const annonceElement = document.getElementById(
+                `annonce-${annonceId}`
+              );
+              const authorInput = annonceElement.querySelector(
+                ".comment-author-input"
+              );
+              const textInput = annonceElement.querySelector(
+                ".comment-text-input"
+              );
+
+              const author = authorInput.value.trim();
+              const text = textInput.value.trim();
+
+              if (author && text) {
+                // Trouver l'annonce correspondante
+                const annonceIndex = annonces.findIndex(
+                  (a) => a.id === annonceId
+                );
+
+                if (annonceIndex !== -1) {
+                  // Ajouter le commentaire
+                  annonces[annonceIndex].comments.push({
+                    author,
+                    text,
+                    userId: currentUser ? currentUser.id : null,
+                    date: new Date().toISOString(),
+                  });
+
+                  // Mettre à jour le localStorage
+                  localStorage.setItem("annonces", JSON.stringify(annonces));
+
+                  // Rafraîchir l'affichage
+                  displayAnnonces();
+                }
+              } else {
+                alert("Veuillez remplir tous les champs du commentaire.");
+              }
+            });
+          });
+
+          // Ajouter des écouteurs d'événements pour les boutons de suppression
+          document.querySelectorAll(".delete-btn").forEach((button) => {
+            button.addEventListener("click", function () {
+              const annonceId = parseInt(this.getAttribute("data-annonce-id"));
+
+              if (
+                confirm("Êtes-vous sûr de vouloir supprimer cette annonce ?")
+              ) {
+                // Filtrer les annonces pour supprimer celle avec l'ID correspondant
+                annonces = annonces.filter((a) => a.id !== annonceId);
+
+                // Mettre à jour le localStorage
+                localStorage.setItem("annonces", JSON.stringify(annonces));
+
+                // Rafraîchir l'affichage
+                displayAnnonces();
+              }
+            });
+          });
+        }
+
+        // Fonction pour vérifier l'état de l'authentification
+        function checkAuthState() {
+          if (currentUser) {
+            // Utilisateur connecté
+            authButtons.classList.add("hidden");
+            userInfo.classList.remove("hidden");
+            usernameDisplay.textContent = `Connecté en tant que ${currentUser.username}`;
+            annonceForm.classList.remove("hidden");
+            authMessage.classList.add("hidden");
+          } else {
+            // Utilisateur non connecté
+            authButtons.classList.remove("hidden");
+            userInfo.classList.add("hidden");
+            annonceForm.classList.add("hidden");
+            authMessage.classList.remove("hidden");
+          }
+        }
+
+        // Fonction pour afficher la modal d'authentification
+        function showAuthModal() {
+          authModal.style.display = "block";
+        }
+
+        // Fonction pour cacher la modal d'authentification
+        function hideAuthModal() {
+          authModal.style.display = "none";
+        }
+
+        // Fonction pour activer un onglet
+        function setActiveTab(tabName) {
+          tabs.forEach((tab) => {
+            tab.classList.remove("active");
+            if (tab.getAttribute("data-tab") === tabName) {
+              tab.classList.add("active");
+            }
+          });
+
+          tabContents.forEach((content) => {
+            content.classList.remove("active");
+          });
+
+          document.getElementById(`${tabName}-tab`).classList.add("active");
+        }
+      });
+    </script>
+  </body>
+</html>
